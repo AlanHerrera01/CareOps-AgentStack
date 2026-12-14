@@ -7,7 +7,7 @@
     "subtitle": "Plataforma multiagente para investigar, priorizar, validar y recuperar servicios tecnológicos de instituciones sanitarias. Solo datos sintéticos.",
     "statusCta": "Ver estado del sistema",
     "architectureCta": "Ver arquitectura",
-    "phase": "Fase 01 · Base técnica",
+    "phase": "Fase 02 · Núcleo de incidentes sintéticos",
     "synthetic": "Entorno sintético",
     "noDiagnosis": "Sin diagnóstico clínico",
     "footer": "CareOps AI · Datos sintéticos. Sin información real de pacientes.",
@@ -26,7 +26,7 @@
       "presentation": "API REST, esquemas y contratos HTTP"
     },
     "capabilitiesTitle": "Diseñado para una recuperación supervisada por personas",
-    "capabilitiesSubtitle": "La fase 01 establece la base. La ejecución de agentes, las llamadas reales a modelos y los servicios AWS llegan en fases posteriores.",
+    "capabilitiesSubtitle": "La fase 02 añade el núcleo de incidentes sintéticos. La ejecución de agentes, las llamadas reales a modelos y los servicios AWS llegan en fases posteriores.",
     "planned": "Capacidad diseñada",
     "cards": {
       "agents": {
@@ -35,13 +35,19 @@
       },
       "sandbox": {
         "title": "Validación aislada",
-        "description": "Las propuestas de recuperación se validarán en un sandbox aislado antes de solicitar un cambio. No está conectado en la fase 01."
+        "description": "Las propuestas de recuperación se validarán en un sandbox aislado antes de solicitar un cambio. No está conectado en esta fase."
       },
       "approval": {
         "title": "Aprobación humana",
         "description": "Toda acción que modifique el estado requiere autorización humana explícita por diseño. Los agentes solo investigan y proponen."
       }
     }
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "home": "Inicio",
+    "services": "Servicios",
+    "incidents": "Incidentes"
   },
   "language": {
     "label": "Idioma",
@@ -63,6 +69,109 @@
       "network": "No fue posible contactar el backend. Inicia la API e inténtalo de nuevo.",
       "unexpected_status": "El backend devolvió un estado HTTP inesperado.",
       "invalid_response": "La respuesta del backend no cumple el contrato de salud."
+    }
+  },
+  "severity": {
+    "critical": "Crítica",
+    "high": "Alta",
+    "medium": "Media",
+    "low": "Baja"
+  },
+  "criticality": {
+    "critical": "Crítica",
+    "high": "Alta",
+    "medium": "Media",
+    "low": "Baja"
+  },
+  "incidentStatus": {
+    "open": "Abierto",
+    "investigating": "En investigación",
+    "mitigated": "Mitigado",
+    "resolved": "Resuelto"
+  },
+  "evidenceSource": {
+    "logs": "Registros",
+    "metrics": "Métricas",
+    "changes": "Cambios",
+    "health": "Comprobaciones de salud"
+  },
+  "evidenceKind": {
+    "change": "Cambio",
+    "symptom": "Síntoma",
+    "metric": "Métrica",
+    "probe": "Sonda"
+  },
+  "services": {
+    "title": "Catálogo de servicios",
+    "subtitle": "Servicios clínicos sintéticos con su nivel, criticidad y dependencias.",
+    "total_one": "{{count}} servicio",
+    "total_other": "{{count}} servicios",
+    "tier": "Nivel {{tier}}",
+    "tiers": {
+      "1": "Núcleo",
+      "2": "Clínico",
+      "3": "Soporte"
+    },
+    "dependsOn": "Depende de",
+    "noDependencies": "Sin dependencias",
+    "loading": "Cargando el catálogo de servicios...",
+    "empty": "El catálogo de servicios está vacío.",
+    "emptyDescription": "Los datos sintéticos no se han cargado.",
+    "error": "No fue posible cargar el catálogo de servicios.",
+    "retry": "Reintentar"
+  },
+  "incidents": {
+    "title": "Espacio de incidentes",
+    "subtitle": "Incidentes sintéticos, servicios afectados y línea de evidencia. Solo lectura en esta fase.",
+    "total_one": "{{count}} incidente",
+    "total_other": "{{count}} incidentes",
+    "filters": {
+      "label": "Filtrar incidentes",
+      "severity": "Severidad",
+      "status": "Estado",
+      "allSeverities": "Todas las severidades",
+      "allStatuses": "Todos los estados",
+      "search": "Buscar",
+      "searchPlaceholder": "Código, título o resumen",
+      "apply": "Aplicar",
+      "clear": "Limpiar"
+    },
+    "list": {
+      "view": "Ver incidente",
+      "affected_one": "{{count}} servicio",
+      "affected_other": "{{count}} servicios",
+      "evidence_one": "{{count}} evidencia",
+      "evidence_other": "{{count}} evidencias",
+      "started": "Inicio",
+      "owner": "Responsable"
+    },
+    "loading": "Cargando incidentes...",
+    "empty": "Ningún incidente coincide con los filtros actuales.",
+    "emptyDescription": "Ajusta los filtros o límpialos para ver el conjunto sintético completo.",
+    "error": "No fue posible cargar los incidentes.",
+    "retry": "Reintentar",
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "summary": "Mostrando {{from}}–{{to}} de {{total}}"
+    },
+    "detail": {
+      "back": "Volver a incidentes",
+      "overview": "Resumen del incidente",
+      "started": "Inicio",
+      "detected": "Detección",
+      "owner": "Responsable",
+      "affectedServices": "Servicios afectados",
+      "evidenceTitle": "Línea de evidencia",
+      "evidenceSubtitle": "Observaciones con marca temporal recopiladas para este incidente, de la más antigua a la más reciente.",
+      "noEvidence": "No se registró evidencia para este incidente.",
+      "confidence": "Confianza",
+      "loading": "Cargando incidente...",
+      "notFoundTitle": "Incidente no encontrado",
+      "notFoundDescription": "El incidente solicitado no existe en el conjunto de datos sintéticos.",
+      "error": "No fue posible cargar el incidente.",
+      "retry": "Reintentar",
+      "noServices": "No se registraron servicios afectados."
     }
   },
   "errors": {

@@ -12,6 +12,9 @@ scripts
 **/node_modules
 **/dist
 **/coverage
+*.db
+*.sqlite
+*.sqlite3
 .env
 .env.*
 !.env.example

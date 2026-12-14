@@ -21,6 +21,17 @@ class ApplicationError(Exception):
         super().__init__(self.message)
 
 
+class ResourceNotFoundError(ApplicationError):
+    """A requested read-model resource does not exist."""
+
+    code = "not_found"
+    status_code = 404
+    default_message = "The requested resource was not found."
+
+    def __init__(self, resource: str, identifier: str) -> None:
+        super().__init__(f"{resource} '{identifier}' was not found.")
+
+
 class LLMProviderConfigurationError(ApplicationError):
     """The selected AI provider is missing required configuration."""
 

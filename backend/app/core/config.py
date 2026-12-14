@@ -18,7 +18,7 @@ LLMProviderName = Literal["gemini", "bedrock", "fake"]
 class Settings(BaseSettings):
     """Environment-driven settings.
 
-    Phase 01 does not call any model. The provider fields are validated here so a
+    No phase calls any model yet. The provider fields are validated here so a
     later integration can construct an adapter without changing business logic.
     """
 
@@ -42,6 +42,7 @@ class Settings(BaseSettings):
         ]
     )
     log_level: LogLevel = "INFO"
+    database_path: str = "data/careops.db"
 
     llm_provider: LLMProviderName = "gemini"
     gemini_api_key: SecretStr | None = None
@@ -84,6 +85,18 @@ class Settings(BaseSettings):
         if not value.strip():
             raise ValueError("service_name must not be empty.")
         return value.strip()
+
+    @field_validator("database_path")
+    @classmethod
+    def _validate_database_path(cls, value: str) -> str:
+        path = value.strip()
+        if not path:
+            raise ValueError("database_path must not be empty.")
+        if path == ":memory:":
+            raise ValueError("database_path must be a file path, not an in-memory database.")
+        if Path(path).suffix.lower() not in {".db", ".sqlite", ".sqlite3"}:
+            raise ValueError("database_path must end in .db, .sqlite or .sqlite3.")
+        return path
 
     @field_validator("gemini_api_key", mode="before")
     @classmethod

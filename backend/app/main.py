@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.infrastructure.persistence.sqlite import SqliteDatabase
 from app.presentation.api.router import api_router
 from app.presentation.middleware.error_handlers import register_exception_handlers
 from app.presentation.middleware.request_id import RequestIdMiddleware
@@ -19,7 +20,15 @@ _OPENAPI_TAGS = [
     {
         "name": "Health",
         "description": "Process liveness. No external dependency is checked.",
-    }
+    },
+    {
+        "name": "Services",
+        "description": "Synthetic clinical service catalog. Read-only.",
+    },
+    {
+        "name": "Incidents",
+        "description": "Synthetic incidents and evidence timelines. Read-only.",
+    },
 ]
 
 
@@ -34,6 +43,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        database = SqliteDatabase(app_settings.database_path)
+        database.initialize()
+        application.state.database = database
+        application.state.catalog_repository = database.service_catalog_repository()
+        application.state.incident_repository = database.incident_repository()
         logger.info(
             "service_started",
             extra={

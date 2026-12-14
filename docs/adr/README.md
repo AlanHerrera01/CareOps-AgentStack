@@ -11,6 +11,7 @@ context and its consequences. Status values: Proposed, Accepted, Superseded.
 | [0004](0004-interchangeable-ai-providers.md) | Interchangeable AI providers behind an application port | Accepted |
 | [0005](0005-docker-compose-mvp.md) | Docker Compose for the local MVP | Accepted |
 | [0006](0006-aws-target-infrastructure.md) | AWS as the target infrastructure (not created in Phase 01) | Accepted (target) |
+| [0007](0007-sqlite-read-model.md) | SQLite read model for the Phase 02 synthetic incident core | Accepted |
 
 ## Related documents
 

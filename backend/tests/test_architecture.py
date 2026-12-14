@@ -67,12 +67,15 @@ def test_inner_layers_do_not_import_frameworks_or_vendors(layer: str) -> None:
 
 def test_domain_does_not_import_outward_layers() -> None:
     violations = [
-        str(path.relative_to(APP_ROOT))
+        f"{path.relative_to(APP_ROOT)} imports {module}"
         for path in _layer_files("domain")
-        if {"app"} & {module.split(".")[0] for module in _imported_modules(path)}
+        for module in _imported_modules(path)
+        if module.startswith(
+            ("app.application", "app.infrastructure", "app.presentation", "app.core")
+        )
     ]
 
-    assert not violations, f"Domain imports application/infrastructure/presentation: {violations}"
+    assert not violations, "Domain imports outward layers:\n" + "\n".join(violations)
 
 
 def test_application_does_not_import_infrastructure_or_presentation() -> None:

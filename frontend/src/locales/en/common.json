@@ -7,7 +7,7 @@
     "subtitle": "A multi-agent platform to investigate, prioritize, validate and recover technology services in healthcare institutions. Synthetic data only.",
     "statusCta": "Check system status",
     "architectureCta": "View architecture",
-    "phase": "Phase 01 · Technical foundation",
+    "phase": "Phase 02 · Synthetic incident core",
     "synthetic": "Synthetic environment",
     "noDiagnosis": "No clinical diagnosis",
     "footer": "CareOps AI · Synthetic data. No real patient information.",
@@ -26,7 +26,7 @@
       "presentation": "REST API, schemas and HTTP contracts"
     },
     "capabilitiesTitle": "Designed for human-supervised recovery",
-    "capabilitiesSubtitle": "Phase 01 establishes the foundation. Agent execution, real model calls and AWS services arrive in later phases.",
+    "capabilitiesSubtitle": "Phase 02 adds the synthetic incident core. Agent execution, real model calls and AWS services arrive in later phases.",
     "planned": "Designed capability",
     "cards": {
       "agents": {
@@ -35,13 +35,19 @@
       },
       "sandbox": {
         "title": "Isolated validation",
-        "description": "Recovery proposals will be validated in an isolated sandbox before any change is requested. Not connected in Phase 01."
+        "description": "Recovery proposals will be validated in an isolated sandbox before any change is requested. Not connected in this phase."
       },
       "approval": {
         "title": "Human approval gate",
         "description": "Every state-changing action requires explicit human authorization by design. Agents only investigate and propose."
       }
     }
+  },
+  "nav": {
+    "label": "Primary navigation",
+    "home": "Home",
+    "services": "Services",
+    "incidents": "Incidents"
   },
   "language": {
     "label": "Language",
@@ -63,6 +69,109 @@
       "network": "Could not reach the backend. Start the API and try again.",
       "unexpected_status": "The backend returned an unexpected HTTP status.",
       "invalid_response": "The backend response did not match the health contract."
+    }
+  },
+  "severity": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "criticality": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "incidentStatus": {
+    "open": "Open",
+    "investigating": "Investigating",
+    "mitigated": "Mitigated",
+    "resolved": "Resolved"
+  },
+  "evidenceSource": {
+    "logs": "Logs",
+    "metrics": "Metrics",
+    "changes": "Changes",
+    "health": "Health checks"
+  },
+  "evidenceKind": {
+    "change": "Change",
+    "symptom": "Symptom",
+    "metric": "Metric",
+    "probe": "Probe"
+  },
+  "services": {
+    "title": "Service catalog",
+    "subtitle": "Synthetic clinical services with their tier, criticality and dependencies.",
+    "total_one": "{{count}} service",
+    "total_other": "{{count}} services",
+    "tier": "Tier {{tier}}",
+    "tiers": {
+      "1": "Core",
+      "2": "Clinical",
+      "3": "Support"
+    },
+    "dependsOn": "Depends on",
+    "noDependencies": "No dependencies",
+    "loading": "Loading the service catalog...",
+    "empty": "The service catalog is empty.",
+    "emptyDescription": "Seed data has not been loaded.",
+    "error": "The service catalog could not be loaded.",
+    "retry": "Retry"
+  },
+  "incidents": {
+    "title": "Incident workspace",
+    "subtitle": "Synthetic incidents, affected services and the evidence timeline. Read-only in this phase.",
+    "total_one": "{{count}} incident",
+    "total_other": "{{count}} incidents",
+    "filters": {
+      "label": "Filter incidents",
+      "severity": "Severity",
+      "status": "Status",
+      "allSeverities": "All severities",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "searchPlaceholder": "Code, title or summary",
+      "apply": "Apply",
+      "clear": "Clear"
+    },
+    "list": {
+      "view": "View incident",
+      "affected_one": "{{count}} service",
+      "affected_other": "{{count}} services",
+      "evidence_one": "{{count}} evidence item",
+      "evidence_other": "{{count}} evidence items",
+      "started": "Started",
+      "owner": "Owner"
+    },
+    "loading": "Loading incidents...",
+    "empty": "No incidents match the current filters.",
+    "emptyDescription": "Adjust the filters or clear them to see the full synthetic dataset.",
+    "error": "The incidents could not be loaded.",
+    "retry": "Retry",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "summary": "Showing {{from}}–{{to}} of {{total}}"
+    },
+    "detail": {
+      "back": "Back to incidents",
+      "overview": "Incident overview",
+      "started": "Started",
+      "detected": "Detected",
+      "owner": "Owner",
+      "affectedServices": "Affected services",
+      "evidenceTitle": "Evidence timeline",
+      "evidenceSubtitle": "Timestamped observations collected for this incident, oldest first.",
+      "noEvidence": "No evidence was recorded for this incident.",
+      "confidence": "Confidence",
+      "loading": "Loading incident...",
+      "notFoundTitle": "Incident not found",
+      "notFoundDescription": "The requested incident does not exist in the synthetic dataset.",
+      "error": "The incident could not be loaded.",
+      "retry": "Retry",
+      "noServices": "No affected services were recorded."
     }
   },
   "errors": {

@@ -1,6 +1,7 @@
 """Shared pytest fixtures."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,6 +18,7 @@ _APP_ENV_VARS = (
     "API_V1_PREFIX",
     "CORS_ORIGINS",
     "LOG_LEVEL",
+    "DATABASE_PATH",
     "LLM_PROVIDER",
     "GEMINI_API_KEY",
     "GEMINI_MODEL",
@@ -40,13 +42,14 @@ def _clear_settings_cache() -> Iterator[None]:
 
 
 @pytest.fixture
-def test_settings() -> Settings:
+def test_settings(tmp_path: Path) -> Settings:
     """Settings isolated from the developer's `.env` file."""
     return Settings(
         _env_file=None,
         app_env="test",
         app_debug=False,
         log_level="WARNING",
+        database_path=str(tmp_path / "careops-test.db"),
         cors_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     )
 

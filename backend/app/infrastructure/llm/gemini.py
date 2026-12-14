@@ -1,6 +1,6 @@
 """Google Gemini adapter placeholder.
 
-Phase 01 deliberately does not call the Gemini API. The adapter validates the
+This phase deliberately does not call the Gemini API. The adapter validates the
 provider configuration and fails fast if generation is attempted, so the system
 never pretends an integration is active.
 """
@@ -38,5 +38,5 @@ class GeminiLLMProvider:
     async def generate(self, request: LLMRequest) -> LLMResponse:
         """Refuse until the Gemini adapter is implemented."""
         raise LLMProviderNotImplementedError(
-            "Gemini generation is not implemented in Phase 01. No network call was made."
+            "Gemini generation is not implemented yet. No network call was made."
         )

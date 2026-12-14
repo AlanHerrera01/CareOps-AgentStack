@@ -1,5 +1,7 @@
 """Configuration validation tests."""
 
+from pathlib import Path
+
 import pytest
 from pydantic import SecretStr, ValidationError
 
@@ -17,6 +19,7 @@ def test_defaults_are_safe_and_complete() -> None:
     assert settings.gemini_api_key is None
     assert settings.gemini_model == ""
     assert settings.aws_region == "us-east-1"
+    assert settings.database_path == "data/careops.db"
     assert settings.cors_origins == [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
@@ -93,3 +96,24 @@ def test_invalid_provider_is_rejected() -> None:
 def test_empty_service_name_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings(_env_file=None, service_name="   ")
+
+
+@pytest.mark.parametrize(
+    "database_path",
+    ["", "   ", ":memory:", "data/careops", "data/careops.txt"],
+)
+def test_invalid_database_path_is_rejected(database_path: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_path=database_path)
+
+
+def test_database_path_is_configurable_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    database_path = str(tmp_path / "careops-test.sqlite")
+    monkeypatch.setenv("DATABASE_PATH", database_path)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.database_path == database_path

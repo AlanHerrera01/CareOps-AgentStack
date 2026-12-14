@@ -42,5 +42,5 @@ class BedrockLLMProvider:
     async def generate(self, request: LLMRequest) -> LLMResponse:
         """Refuse until the Bedrock adapter is implemented and verified."""
         raise LLMProviderNotImplementedError(
-            "Amazon Bedrock generation is not implemented in Phase 01. No network call was made."
+            "Amazon Bedrock generation is not implemented yet. No network call was made."
         )
