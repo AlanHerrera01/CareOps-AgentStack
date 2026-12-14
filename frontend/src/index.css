@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e2e8f0;
+  --color-secondary-foreground: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #475569;
+  --color-border: #e2e8f0;
+  --color-input: #cbd5e1;
+  --color-ring: #0f766e;
+  --color-nav: #0f172a;
+  --color-nav-foreground: #e2e8f0;
+  --color-agent: #6366f1;
+  --color-critical: #dc2626;
+  --color-warning: #d97706;
+  --color-success: #15803d;
+
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  ::selection {
+    background-color: rgb(15 118 110 / 25%);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.hero-surface {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(15 118 110 / 12%), transparent 42%),
+    radial-gradient(circle at 88% 2%, rgb(99 102 241 / 10%), transparent 38%);
+}
+
+.nav-surface {
+  background-image: radial-gradient(circle at 8% 0%, rgb(15 118 110 / 35%), transparent 55%);
+}

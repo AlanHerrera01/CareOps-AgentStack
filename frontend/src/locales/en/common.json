@@ -1,0 +1,73 @@
+{
+  "app": {
+    "name": "CareOps AI",
+    "edition": "AWS Hackathon Edition",
+    "eyebrow": "Healthcare IT resilience",
+    "headline": "Restore critical services with evidence, validation and human control.",
+    "subtitle": "A multi-agent platform to investigate, prioritize, validate and recover technology services in healthcare institutions. Synthetic data only.",
+    "statusCta": "Check system status",
+    "architectureCta": "View architecture",
+    "phase": "Phase 01 · Technical foundation",
+    "synthetic": "Synthetic environment",
+    "noDiagnosis": "No clinical diagnosis",
+    "footer": "CareOps AI · Synthetic data. No real patient information.",
+    "architectureTitle": "Architecture built to earn trust",
+    "architectureSubtitle": "A modular monolith with Clean Architecture. Dependencies point inward to the domain.",
+    "layers": {
+      "domain": "Domain",
+      "application": "Application",
+      "infrastructure": "Infrastructure",
+      "presentation": "Presentation"
+    },
+    "layerDescriptions": {
+      "domain": "Rules, policies and agent authority boundaries",
+      "application": "Use cases, ports and orchestration",
+      "infrastructure": "Gemini, Bedrock, AWS and external adapters",
+      "presentation": "REST API, schemas and HTTP contracts"
+    },
+    "capabilitiesTitle": "Designed for human-supervised recovery",
+    "capabilitiesSubtitle": "Phase 01 establishes the foundation. Agent execution, real model calls and AWS services arrive in later phases.",
+    "planned": "Designed capability",
+    "cards": {
+      "agents": {
+        "title": "Six specialist agents",
+        "description": "Orchestrator, diagnostic, human impact, recovery, validation and verification. No agent may approve or execute its own action."
+      },
+      "sandbox": {
+        "title": "Isolated validation",
+        "description": "Recovery proposals will be validated in an isolated sandbox before any change is requested. Not connected in Phase 01."
+      },
+      "approval": {
+        "title": "Human approval gate",
+        "description": "Every state-changing action requires explicit human authorization by design. Agents only investigate and propose."
+      }
+    }
+  },
+  "language": {
+    "label": "Language",
+    "es": "Spanish",
+    "en": "English"
+  },
+  "health": {
+    "title": "Backend connection",
+    "subtitle": "Live check of the API process.",
+    "checking": "Checking the API...",
+    "online": "Backend online",
+    "offline": "Backend unavailable",
+    "service": "Service",
+    "version": "Version",
+    "lastChecked": "Last checked",
+    "retry": "Retry",
+    "endpoint": "Endpoint",
+    "errors": {
+      "network": "Could not reach the backend. Start the API and try again.",
+      "unexpected_status": "The backend returned an unexpected HTTP status.",
+      "invalid_response": "The backend response did not match the health contract."
+    }
+  },
+  "errors": {
+    "boundaryTitle": "Something went wrong",
+    "boundaryDescription": "The interface could not be rendered. Reload the page to try again.",
+    "reload": "Reload page"
+  }
+}

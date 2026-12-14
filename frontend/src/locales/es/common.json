@@ -1,0 +1,73 @@
+{
+  "app": {
+    "name": "CareOps AI",
+    "edition": "Edición Hackathon AWS",
+    "eyebrow": "Resiliencia tecnológica sanitaria",
+    "headline": "Recupera servicios críticos con evidencia, validación y control humano.",
+    "subtitle": "Plataforma multiagente para investigar, priorizar, validar y recuperar servicios tecnológicos de instituciones sanitarias. Solo datos sintéticos.",
+    "statusCta": "Ver estado del sistema",
+    "architectureCta": "Ver arquitectura",
+    "phase": "Fase 01 · Base técnica",
+    "synthetic": "Entorno sintético",
+    "noDiagnosis": "Sin diagnóstico clínico",
+    "footer": "CareOps AI · Datos sintéticos. Sin información real de pacientes.",
+    "architectureTitle": "Arquitectura construida para generar confianza",
+    "architectureSubtitle": "Monolito modular con Clean Architecture. Las dependencias apuntan hacia el dominio.",
+    "layers": {
+      "domain": "Dominio",
+      "application": "Aplicación",
+      "infrastructure": "Infraestructura",
+      "presentation": "Presentación"
+    },
+    "layerDescriptions": {
+      "domain": "Reglas, políticas y límites de autoridad de los agentes",
+      "application": "Casos de uso, puertos y orquestación",
+      "infrastructure": "Gemini, Bedrock, AWS y adaptadores externos",
+      "presentation": "API REST, esquemas y contratos HTTP"
+    },
+    "capabilitiesTitle": "Diseñado para una recuperación supervisada por personas",
+    "capabilitiesSubtitle": "La fase 01 establece la base. La ejecución de agentes, las llamadas reales a modelos y los servicios AWS llegan en fases posteriores.",
+    "planned": "Capacidad diseñada",
+    "cards": {
+      "agents": {
+        "title": "Seis agentes especializados",
+        "description": "Orquestador, diagnóstico, impacto humano, recuperación, validación y verificación. Ningún agente puede aprobar ni ejecutar su propia acción."
+      },
+      "sandbox": {
+        "title": "Validación aislada",
+        "description": "Las propuestas de recuperación se validarán en un sandbox aislado antes de solicitar un cambio. No está conectado en la fase 01."
+      },
+      "approval": {
+        "title": "Aprobación humana",
+        "description": "Toda acción que modifique el estado requiere autorización humana explícita por diseño. Los agentes solo investigan y proponen."
+      }
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "Inglés"
+  },
+  "health": {
+    "title": "Conexión con el backend",
+    "subtitle": "Comprobación en vivo del proceso de la API.",
+    "checking": "Comprobando la API...",
+    "online": "Backend en línea",
+    "offline": "Backend no disponible",
+    "service": "Servicio",
+    "version": "Versión",
+    "lastChecked": "Última comprobación",
+    "retry": "Reintentar",
+    "endpoint": "Endpoint",
+    "errors": {
+      "network": "No fue posible contactar el backend. Inicia la API e inténtalo de nuevo.",
+      "unexpected_status": "El backend devolvió un estado HTTP inesperado.",
+      "invalid_response": "La respuesta del backend no cumple el contrato de salud."
+    }
+  },
+  "errors": {
+    "boundaryTitle": "Algo salió mal",
+    "boundaryDescription": "No fue posible renderizar la interfaz. Recarga la página para intentarlo de nuevo.",
+    "reload": "Recargar página"
+  }
+}
