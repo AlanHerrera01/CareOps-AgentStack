@@ -1,1 +1,1 @@
-"""Tests package."""
+"""Shared test-only types."""

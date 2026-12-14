@@ -1,1 +1,1 @@
-"""Presentation layer: HTTP API, schemas and middleware."""
+"""Presentation layer: REST API, schemas, middleware and error exposure."""

@@ -1,38 +1,94 @@
-# Secrets and local environment files
+# ---------------------------------------------------------------------------
+# CareOps AI - repository ignore rules
+# Keep secrets, dependencies, build artifacts and local state out of Git.
+# ---------------------------------------------------------------------------
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+secrets/
+credentials/
 
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
 venv/
-*.egg-info/
+ENV/
+.python-version
 build/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-coverage.xml
-htmlcov/
-
-# Node
-node_modules/
 dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
 coverage/
-*.tsbuildinfo
-.vite/
 
-# Local databases and artifacts
+# Node.js and frontend tooling
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/
+dist/
+dist-ssr/
+.vite/
+*.local
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local databases and runtime data
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
+*.db-journal
+data/
+runtime/
 
-# OS and editors
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Operating system and editors
 .DS_Store
 Thumbs.db
+desktop.ini
 .idea/
 .vscode/
+*.swp
+*.swo
+
+# Local tooling caches
+.cache/
+/frontend/public/lab/
+/output/
+/demo/
+/docs/hackathon/pitch.html
+/.aws/
+*.env
+*.mp4
+*.webm
+*.zip

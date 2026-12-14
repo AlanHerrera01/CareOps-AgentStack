@@ -1,95 +1,60 @@
-"""Configuration validation tests."""
+"""Tests for validated runtime configuration."""
 
 import pytest
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 
 from app.core.config import Settings
 
 
-def test_defaults_are_safe_and_complete() -> None:
+def test_settings_have_development_defaults() -> None:
     settings = Settings(_env_file=None)
 
-    assert settings.app_name == "CareOps AI"
-    assert settings.app_version == "0.1.0"
-    assert settings.service_name == "careops-api"
-    assert settings.api_v1_prefix == "/api/v1"
-    assert settings.llm_provider == "gemini"
-    assert settings.gemini_api_key is None
-    assert settings.gemini_model == ""
-    assert settings.aws_region == "us-east-1"
+    assert settings.environment == "development"
     assert settings.cors_origins == [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ]
 
 
-def test_environment_variables_override_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("APP_NAME", "CareOps Test")
-    monkeypatch.setenv("APP_ENV", "test")
-    monkeypatch.setenv("APP_DEBUG", "true")
-    monkeypatch.setenv("LLM_PROVIDER", "fake")
-    monkeypatch.setenv("CORS_ORIGINS", '["https://careops.example"]')
-    monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
+def test_settings_parse_cors_origins_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CAREOPS_CORS_ORIGINS", '["https://careops.example"]')
 
     settings = Settings(_env_file=None)
 
-    assert settings.app_name == "CareOps Test"
-    assert settings.app_env == "test"
-    assert settings.app_debug is True
-    assert settings.llm_provider == "fake"
     assert settings.cors_origins == ["https://careops.example"]
-    assert isinstance(settings.gemini_api_key, SecretStr)
-    assert "not-a-real-key" not in repr(settings)
 
 
-def test_empty_api_key_becomes_none(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GEMINI_API_KEY", "   ")
+def test_settings_reject_invalid_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CAREOPS_ENVIRONMENT", "staging")
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_settings_have_database_defaults() -> None:
+    settings = Settings(_env_file=None)
+
+    assert settings.database_url == "sqlite+pysqlite:///./careops.db"
+    assert settings.database_echo is False
+
+
+def test_settings_parse_database_echo(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CAREOPS_DATABASE_ECHO", "true")
 
     settings = Settings(_env_file=None)
 
-    assert settings.gemini_api_key is None
+    assert settings.database_echo is True
 
 
-@pytest.mark.parametrize(
-    "prefix",
-    ["api/v1", "/", "/api/v1/"],
-)
-def test_invalid_api_prefix_is_rejected(prefix: str) -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, api_v1_prefix=prefix)
+def test_settings_reject_non_sqlite_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CAREOPS_DATABASE_URL", "postgresql://careops@localhost/careops")
+
+    with pytest.raises(ValidationError, match="must use SQLite"):
+        Settings(_env_file=None)
 
 
-def test_invalid_cors_origin_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, cors_origins=["ftp://careops.example"])
+def test_settings_reject_unparseable_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CAREOPS_DATABASE_URL", "not a url")
 
-
-def test_wildcard_cors_origin_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, cors_origins=["*"])
-
-
-def test_empty_cors_origins_are_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, cors_origins=[])
-
-
-def test_cors_origin_is_normalized() -> None:
-    settings = Settings(_env_file=None, cors_origins=["http://localhost:5173/"])
-
-    assert settings.cors_origins == ["http://localhost:5173"]
-
-
-def test_invalid_environment_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, app_env="staging")
-
-
-def test_invalid_provider_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, llm_provider="openai")
-
-
-def test_empty_service_name_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None, service_name="   ")
+    with pytest.raises(ValidationError, match="valid SQLAlchemy URL"):
+        Settings(_env_file=None)

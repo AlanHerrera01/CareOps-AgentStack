@@ -1,0 +1,23 @@
+# CareOps AI | Amazon EC2 con CloudWatch Logs
+# El grupo de logs debe existir en la región seleccionada.
+x-cloudwatch: &cloudwatch
+  driver: awslogs
+  options:
+    awslogs-region: ${AWS_REGION:?Define AWS_REGION}
+    awslogs-group: ${CAREOPS_LOG_GROUP:?Define CAREOPS_LOG_GROUP}
+
+services:
+  backend:
+    environment:
+      CAREOPS_ENVIRONMENT: ${CAREOPS_ENVIRONMENT:-production}
+      CAREOPS_LOG_LEVEL: ${CAREOPS_LOG_LEVEL:-INFO}
+      CAREOPS_CORS_ORIGINS: ${CAREOPS_CORS_ORIGINS:-[]}
+      CAREOPS_DATABASE_ECHO: ${CAREOPS_DATABASE_ECHO:-false}
+    logging: !override
+      <<: *cloudwatch
+  frontend:
+    build:
+      args:
+        VITE_APP_MODE: api
+    logging: !override
+      <<: *cloudwatch

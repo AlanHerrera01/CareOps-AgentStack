@@ -1,71 +1,58 @@
-"""Global exception handler tests against isolated applications."""
+"""Tests for the global exception handler."""
 
+import logging
 from collections.abc import Iterator
 
 import pytest
-from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
+from starlette.exceptions import HTTPException
 
-from app.application.errors import LLMProviderConfigurationError
-from app.presentation.middleware.error_handlers import register_exception_handlers
+from app.core.config import Settings
+from app.main import create_app
 
 
 @pytest.fixture
-def error_app() -> Iterator[TestClient]:
-    application = FastAPI()
-    register_exception_handlers(application)
+def client_with_failing_route() -> Iterator[TestClient]:
+    """Build an app with routes that raise unexpected and HTTP errors."""
+    app = create_app(Settings(environment="test"))
 
-    @application.get("/validated")
-    async def validated(limit: int) -> dict[str, int]:
-        return {"limit": limit}
+    @app.get("/api/v1/fail", include_in_schema=False)
+    async def fail() -> None:
+        raise RuntimeError("sensitive internal detail")
 
-    @application.get("/expected")
-    async def expected() -> dict[str, str]:
-        raise LLMProviderConfigurationError("GEMINI_API_KEY is required.")
+    @app.get("/api/v1/teapot", include_in_schema=False)
+    async def teapot() -> None:
+        raise HTTPException(status_code=418, detail="Short and stout")
 
-    @application.get("/unexpected")
-    async def unexpected() -> dict[str, str]:
-        raise RuntimeError("database password is not-a-real-password")
-
-    @application.get("/server-error")
-    async def server_error() -> dict[str, str]:
-        raise HTTPException(status_code=500, detail="private internals")
-
-    with TestClient(application, raise_server_exceptions=False) as client:
+    with TestClient(app, raise_server_exceptions=False) as client:
         yield client
 
 
-def test_validation_error_returns_safe_details(error_app: TestClient) -> None:
-    response = error_app.get("/validated?limit=not-an-integer")
-
-    assert response.status_code == 422
-    body = response.json()
-    assert body["error"]["code"] == "validation_error"
-    assert body["error"]["details"][0]["location"] == ["query", "limit"]
-    assert "not-an-integer" not in response.text
-
-
-def test_application_error_returns_stable_code(error_app: TestClient) -> None:
-    response = error_app.get("/expected")
-
-    assert response.status_code == 503
-    assert response.json()["error"]["code"] == "llm_provider_configuration_error"
-    assert response.json()["error"]["message"] == "GEMINI_API_KEY is required."
-
-
-def test_unexpected_error_hides_internals(error_app: TestClient) -> None:
-    response = error_app.get("/unexpected")
+def test_unhandled_exception_returns_safe_envelope(
+    client_with_failing_route: TestClient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.ERROR, logger="app.presentation.middleware.error_handlers"):
+        response = client_with_failing_route.get("/api/v1/fail")
 
     assert response.status_code == 500
-    assert response.json()["error"]["code"] == "internal_error"
-    assert "not-a-real-password" not in response.text
-    assert "RuntimeError" not in response.text
+    assert response.json() == {
+        "error": {
+            "code": "internal_error",
+            "message": "An unexpected error occurred.",
+        }
+    }
+    assert "sensitive internal detail" not in response.text
+    assert any(record.message == "unhandled_exception" for record in caplog.records)
 
 
-def test_server_http_error_hides_detail(error_app: TestClient) -> None:
-    response = error_app.get("/server-error")
+def test_http_exception_returns_safe_envelope(client_with_failing_route: TestClient) -> None:
+    response = client_with_failing_route.get("/api/v1/teapot")
 
-    assert response.status_code == 500
-    assert response.json()["error"]["code"] == "http_error"
-    assert response.json()["error"]["message"] == "The request could not be completed."
-    assert "private internals" not in response.text
+    assert response.status_code == 418
+    assert response.json() == {
+        "error": {
+            "code": "http_error",
+            "message": "The request was rejected.",
+        }
+    }

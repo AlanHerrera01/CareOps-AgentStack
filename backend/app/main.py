@@ -9,72 +9,51 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.infrastructure.database.engine import create_database_engine
+from app.infrastructure.database.session import Database
 from app.presentation.api.router import api_router
 from app.presentation.middleware.error_handlers import register_exception_handlers
-from app.presentation.middleware.request_id import RequestIdMiddleware
 
 logger = logging.getLogger(__name__)
-
-_OPENAPI_TAGS = [
-    {
-        "name": "Health",
-        "description": "Process liveness. No external dependency is checked.",
-    }
-]
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build and configure the FastAPI application."""
     app_settings = settings or get_settings()
-    configure_logging(
-        level=app_settings.log_level,
-        service=app_settings.service_name,
-        environment=app_settings.app_env,
-    )
+    configure_logging(app_settings.log_level)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        database = Database(create_database_engine(app_settings))
+        application.state.database = database
         logger.info(
             "service_started",
             extra={
-                "service": app_settings.service_name,
+                "service": app_settings.app_name,
                 "version": app_settings.app_version,
-                "environment": app_settings.app_env,
+                "environment": app_settings.environment,
             },
         )
         try:
             yield
         finally:
-            logger.info(
-                "service_stopped",
-                extra={"service": app_settings.service_name},
-            )
+            database.close()
+            logger.info("service_stopped", extra={"service": app_settings.app_name})
 
     application = FastAPI(
-        title=f"{app_settings.app_name} API",
+        title=app_settings.app_name,
         version=app_settings.app_version,
-        description=(
-            "Backend for CareOps AI. Synthetic healthcare IT resilience data only. "
-            "No clinical diagnosis and no real patient data."
-        ),
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
-        openapi_tags=_OPENAPI_TAGS,
+        description="CareOps AI backend API. Synthetic data only.",
         lifespan=lifespan,
     )
-    application.state.settings = app_settings
 
     application.add_middleware(
         CORSMiddleware,
         allow_origins=app_settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "OPTIONS"],
-        allow_headers=["Accept", "Content-Type", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
-        max_age=600,
+        allow_methods=["GET"],
+        allow_headers=["Content-Type"],
     )
-    application.add_middleware(RequestIdMiddleware)
 
     register_exception_handlers(application)
     application.include_router(api_router, prefix=app_settings.api_v1_prefix)

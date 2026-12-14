@@ -1,10 +1,14 @@
-import { HttpError, buildApiUrl, getJson } from "@/services/http";
-import type { HealthResponse } from "@/types/health";
+import type { HealthCheckFailureReason, HealthResponse } from "@/types/health";
 
-export class HealthCheckError extends HttpError {
-  constructor(reason: "invalid_response") {
-    super(reason);
+const DEFAULT_API_BASE_URL = "http://localhost:8000";
+
+export class HealthCheckError extends Error {
+  readonly reason: HealthCheckFailureReason;
+
+  constructor(reason: HealthCheckFailureReason) {
+    super(`Health check failed: ${reason}`);
     this.name = "HealthCheckError";
+    this.reason = reason;
   }
 }
 
@@ -12,26 +16,77 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-export function parseHealthResponse(payload: unknown): HealthResponse | null {
-  if (!isRecord(payload) || payload.status !== "healthy") {
+function parseHealthResponse(payload: unknown): HealthResponse | null {
+  if (!isRecord(payload) || payload.status !== "ok") {
     return null;
   }
 
-  const { service, version } = payload;
+  const { service, version, environment } = payload;
 
-  if (typeof service !== "string" || typeof version !== "string") {
+  if (
+    typeof service !== "string" ||
+    typeof version !== "string" ||
+    typeof environment !== "string"
+  ) {
     return null;
   }
 
-  if (service.trim() === "" || version.trim() === "") {
-    return null;
+  return { status: "ok", service, version, environment };
+}
+
+export function getApiBaseUrl(): string {
+  const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+  if (configuredBaseUrl === "/api/v1") return window.location.origin;
+
+  if (!configuredBaseUrl) {
+    return DEFAULT_API_BASE_URL;
   }
 
-  return { status: "healthy", service, version };
+  try {
+    const url = new URL(configuredBaseUrl);
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return DEFAULT_API_BASE_URL;
+    }
+
+    return url
+      .toString()
+      .replace(/\/+$/, "")
+      .replace(/\/api\/v1$/, "");
+  } catch {
+    return DEFAULT_API_BASE_URL;
+  }
 }
 
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const payload = await getJson("/api/v1/health", signal);
+  let response: Response;
+
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/health`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal,
+    });
+  } catch (error) {
+    if (signal?.aborted) {
+      throw error;
+    }
+
+    throw new HealthCheckError("network");
+  }
+
+  if (!response.ok) {
+    throw new HealthCheckError("unexpected_status");
+  }
+
+  let payload: unknown;
+
+  try {
+    payload = await response.json();
+  } catch {
+    throw new HealthCheckError("invalid_response");
+  }
+
   const health = parseHealthResponse(payload);
 
   if (!health) {
@@ -42,5 +97,5 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 }
 
 export function getHealthEndpoint(): string {
-  return buildApiUrl("/api/v1/health");
+  return `${getApiBaseUrl()}/api/v1/health`;
 }

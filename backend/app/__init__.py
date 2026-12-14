@@ -1,1 +1,1 @@
-"""CareOps AI backend package."""
+"""CareOps AI backend application package."""

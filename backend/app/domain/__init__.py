@@ -1,5 +1,5 @@
-"""Domain layer: entities, value objects and business rules.
+"""Domain layer: entities, value objects, policies and domain exceptions.
 
-The domain is framework-free. It must not import FastAPI, Pydantic, AWS SDKs,
-database drivers or AI provider SDKs.
+This layer must not import FastAPI, SQLAlchemy, HTTP clients, AI providers or any
+other external framework.
 """

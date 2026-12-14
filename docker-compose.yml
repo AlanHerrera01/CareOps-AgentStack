@@ -1,26 +1,20 @@
-name: careops-ai-aws
+name: careops-ai
 
 services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-      args:
-        EXTRA_CA_PEM: ${EXTRA_CA_PEM:-}
     image: careops-ai-backend:0.1.0
+    # Recreate the read-only API's synthetic catalog on the writable tmpfs.
+    command: ["/bin/sh", "-ec", "careops-db && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     environment:
-      APP_ENV: production
-      APP_DEBUG: "false"
-      SERVICE_NAME: careops-api
-      LOG_LEVEL: INFO
-      CORS_ORIGINS: '["http://localhost:${FRONTEND_PORT:-8080}","http://127.0.0.1:${FRONTEND_PORT:-8080}"]'
-      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-}
-      AWS_REGION: ${AWS_REGION:-us-east-1}
-      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-us.amazon.nova-2-lite-v1:0}
+      CAREOPS_DATABASE_URL: sqlite+pysqlite:////tmp/careops.db
+      CAREOPS_ENVIRONMENT: production
+      CAREOPS_LOG_LEVEL: INFO
+      CAREOPS_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:8000:8000"
     read_only: true
     tmpfs:
       - /tmp
@@ -42,11 +36,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ""
-        EXTRA_CA_PEM: ${EXTRA_CA_PEM:-}
+        VITE_API_BASE_URL: /api/v1
+        VITE_APP_MODE: ${VITE_APP_MODE:-demo}
     image: careops-ai-frontend:0.1.0
     ports:
-      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       backend:
         condition: service_healthy

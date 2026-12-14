@@ -1,17 +1,55 @@
-.git
-.github
+# ---------------------------------------------------------------------------
+# CareOps AI - Docker build context exclusions
+# Build contexts must never include secrets, VCS data or local dependencies.
+# ---------------------------------------------------------------------------
+
+.git/
 .gitignore
-docs
-scripts
-**/__pycache__
-**/*.pyc
-**/.pytest_cache
-**/.mypy_cache
-**/.ruff_cache
-**/.venv
-**/node_modules
-**/dist
-**/coverage
-.env
-.env.*
-!.env.example
+.github/
+docs/
+output/
+demo/
+.aws/
+scripts/
+
+# Secrets and environment files
+**/.env*
+**/*.env
+**/*.env.*
+*.pem
+*.key
+secrets/
+credentials/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.coverage
+**/htmlcov/
+
+# Node.js
+**/node_modules/
+**/dist/
+**/.vite/
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/*.tsbuildinfo
+
+# Local data and logs
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.log
+**/tmp/
+
+# Editors and operating system files
+**/.idea/
+**/.vscode/
+**/.DS_Store
+**/Thumbs.db

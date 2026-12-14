@@ -1,28 +1,22 @@
-"""Validated runtime configuration for CareOps AI."""
+"""Application settings loaded from environment variables and `.env`."""
 
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlparse
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
-LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
-AppEnvironment = Literal["development", "test", "production"]
-LLMProviderName = Literal["gemini", "bedrock", "fake"]
-
 
 class Settings(BaseSettings):
-    """Environment-driven settings.
-
-    Phase 01 does not call any model. The provider fields are validated here so a
-    later integration can construct an adapter without changing business logic.
-    """
+    """Validated runtime configuration for the backend."""
 
     model_config = SettingsConfigDict(
+        env_prefix="CAREOPS_",
         env_file=_ENV_FILE,
         env_file_encoding="utf-8",
         case_sensitive=False,
@@ -31,71 +25,25 @@ class Settings(BaseSettings):
 
     app_name: str = "CareOps AI"
     app_version: str = "0.1.0"
-    app_env: AppEnvironment = "development"
-    app_debug: bool = False
-    service_name: str = "careops-api"
+    environment: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(
-        default_factory=lambda: [
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        ]
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
-    log_level: LogLevel = "INFO"
+    database_url: str = "sqlite+pysqlite:///./careops.db"
+    database_echo: bool = False
 
-    llm_provider: LLMProviderName = "gemini"
-    gemini_api_key: SecretStr | None = None
-    gemini_model: str = ""
-    aws_region: str = "us-east-1"
-    bedrock_model_id: str = "us.amazon.nova-2-lite-v1:0"
-
-    @field_validator("api_v1_prefix")
+    @field_validator("database_url")
     @classmethod
-    def _validate_api_prefix(cls, value: str) -> str:
-        if not value.startswith("/") or value == "/" or value.endswith("/"):
-            raise ValueError("api_v1_prefix must start with '/' and have no trailing slash.")
+    def _validate_database_url(cls, value: str) -> str:
+        try:
+            url = make_url(value)
+        except ArgumentError as exc:
+            raise ValueError("database_url must be a valid SQLAlchemy URL.") from exc
+        if url.get_backend_name() != "sqlite":
+            raise ValueError("database_url must use SQLite.")
         return value
-
-    @field_validator("cors_origins")
-    @classmethod
-    def _validate_cors_origins(cls, origins: list[str]) -> list[str]:
-        if not origins:
-            raise ValueError("At least one CORS origin is required.")
-        normalized: list[str] = []
-        for origin in origins:
-            if origin == "*":
-                raise ValueError("Wildcard CORS origins are not allowed.")
-            parsed = urlparse(origin)
-            if (
-                parsed.scheme not in {"http", "https"}
-                or not parsed.netloc
-                or parsed.path not in {"", "/"}
-                or parsed.params
-                or parsed.query
-                or parsed.fragment
-            ):
-                raise ValueError(f"Invalid CORS origin: {origin}")
-            normalized.append(f"{parsed.scheme}://{parsed.netloc}")
-        return normalized
-
-    @field_validator("service_name")
-    @classmethod
-    def _validate_service_name(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("service_name must not be empty.")
-        return value.strip()
-
-    @field_validator("gemini_api_key", mode="before")
-    @classmethod
-    def _empty_key_to_none(cls, value: object) -> object:
-        if isinstance(value, str) and not value.strip():
-            return None
-        return value
-
-    @field_validator("gemini_model", "aws_region", "bedrock_model_id")
-    @classmethod
-    def _strip_text(cls, value: str) -> str:
-        return value.strip()
 
 
 @lru_cache

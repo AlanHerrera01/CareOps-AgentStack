@@ -1,59 +1,57 @@
-"""Shared pytest fixtures."""
+"""Shared pytest fixtures for backend tests."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
+from app.infrastructure.catalog.seed import seed_catalog
+from app.infrastructure.database.engine import create_database_engine
+from app.infrastructure.database.session import Database
 from app.main import create_app
-
-_APP_ENV_VARS = (
-    "APP_NAME",
-    "APP_VERSION",
-    "APP_ENV",
-    "APP_DEBUG",
-    "SERVICE_NAME",
-    "API_V1_PREFIX",
-    "CORS_ORIGINS",
-    "LOG_LEVEL",
-    "LLM_PROVIDER",
-    "GEMINI_API_KEY",
-    "GEMINI_MODEL",
-    "AWS_REGION",
-    "BEDROCK_MODEL_ID",
-)
-
-
-@pytest.fixture(autouse=True)
-def _isolate_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Prevent developer shell variables from affecting configuration tests."""
-    for name in _APP_ENV_VARS:
-        monkeypatch.delenv(name, raising=False)
-
-
-@pytest.fixture(autouse=True)
-def _clear_settings_cache() -> Iterator[None]:
-    get_settings.cache_clear()
-    yield
-    get_settings.cache_clear()
+from tests.api_context import ApiContext
 
 
 @pytest.fixture
-def test_settings() -> Settings:
-    """Settings isolated from the developer's `.env` file."""
+def database_settings(tmp_path: Path) -> Settings:
+    """Point the backend at an isolated SQLite file."""
+    database_path = tmp_path / "careops-test.db"
     return Settings(
         _env_file=None,
-        app_env="test",
-        app_debug=False,
-        log_level="WARNING",
-        cors_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        database_url=f"sqlite+pysqlite:///{database_path.as_posix()}",
     )
 
 
 @pytest.fixture
-def client(test_settings: Settings) -> Iterator[TestClient]:
-    """HTTP client bound to a freshly built application."""
-    application = create_app(test_settings)
-    with TestClient(application, raise_server_exceptions=False) as test_client:
-        yield test_client
+def database(database_settings: Settings) -> Iterator[Database]:
+    """Provide a migrated, empty database."""
+    instance = Database(create_database_engine(database_settings))
+    instance.initialize()
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+@pytest.fixture
+def seeded_database(database: Database) -> Database:
+    """Provide a migrated database with the synthetic catalog."""
+    with database.session_scope() as session:
+        seed_catalog(session)
+    return database
+
+
+@pytest.fixture
+def api(database_settings: Settings) -> Iterator[ApiContext]:
+    """Provide a running API instance with a migrated, seeded database."""
+    app = create_app(database_settings)
+    with TestClient(app) as client:
+        database = app.state.database
+        if not isinstance(database, Database):
+            raise RuntimeError("The API did not initialize a database handle.")
+        database.initialize()
+        with database.session_scope() as session:
+            seed_catalog(session)
+        yield ApiContext(client=client, database=database)

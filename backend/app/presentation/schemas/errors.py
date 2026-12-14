@@ -1,23 +1,16 @@
-"""Stable error response contract."""
-
-from typing import Any
+"""Public error response contract."""
 
 from pydantic import BaseModel, Field
 
 
 class ErrorDetail(BaseModel):
-    """Machine-readable error payload."""
+    """Machine-readable and human-readable error information."""
 
-    code: str = Field(description="Stable machine-readable error code.")
-    message: str = Field(description="Safe human-readable message.")
-    request_id: str | None = Field(default=None, description="Correlation identifier.")
-    details: list[dict[str, Any]] | None = Field(
-        default=None,
-        description="Optional field-level validation details.",
-    )
+    code: str = Field(description="Stable error code.")
+    message: str = Field(description="Safe error message.")
 
 
 class ErrorResponse(BaseModel):
-    """Error envelope returned by every API failure."""
+    """Error envelope returned by the API."""
 
     error: ErrorDetail

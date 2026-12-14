@@ -1,5 +1,5 @@
 """Application layer: use cases, ports and application services.
 
-Dependencies point inward to the domain. This layer may import the domain, but
-never FastAPI, SQLAlchemy, AWS SDKs or AI provider SDKs.
+This layer coordinates domain behavior. It may depend on the domain layer and
+defines contracts implemented by the infrastructure layer.
 """

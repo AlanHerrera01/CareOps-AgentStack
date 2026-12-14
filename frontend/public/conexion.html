@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareOps AI · Conexión con la API</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #102039;
+      font:
+        17px "Segoe UI",
+        sans-serif;
+    }
+    header,
+    nav,
+    .row,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header {
+      background: #101b31;
+      color: white;
+      padding: 19px 4%;
+      font-size: 21px;
+    }
+    header img {
+      width: 34px;
+    }
+    header span,
+    small {
+      font-size: 15px;
+      color: #aec1d7;
+    }
+    header a {
+      margin-left: auto;
+      color: #5ce7d4;
+      font-size: 16px;
+    }
+    main {
+      max-width: 1500px;
+      width: 92%;
+      margin: 32px auto;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 0;
+      margin-right: auto;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #ccd7e4;
+      background: white;
+      padding: 10px 17px;
+      border-radius: 9px;
+      color: #253858;
+      font-weight: 600;
+    }
+    button:hover,
+    button:focus-visible {
+      outline: 3px solid #60d1c8;
+    }
+    button[aria-pressed="true"],
+    #refresh {
+      background: #08756c;
+      color: white;
+      border-color: #08756c;
+    }
+    nav {
+      margin: 22px 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 22px;
+    }
+    article,
+    aside {
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #dbe3ed;
+    }
+    aside {
+      background: #101b31;
+      color: white;
+      padding: 25px;
+    }
+    h2 {
+      margin: 0 0 18px;
+      font-size: 21px;
+    }
+    .line {
+      padding: 12px 21px;
+      border-bottom: 1px solid #e7edf4;
+      min-height: 51px;
+    }
+    .line b {
+      margin-right: auto;
+      font-weight: 600;
+    }
+    .line span {
+      font-size: 15px;
+      color: #426080;
+    }
+    .line em {
+      font: 600 14px "Segoe UI";
+      color: #03655d;
+      background: #dcf9f2;
+      border-radius: 8px;
+      padding: 4px 9px;
+    }
+    .line button {
+      font-size: 15px;
+      padding: 6px 10px;
+    }
+    .log {
+      border-top: 1px solid #31415a;
+      padding: 15px 0;
+      line-height: 1.55;
+    }
+    code {
+      display: block;
+      color: #65efda;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+    #detail {
+      padding: 20px 22px;
+      background: #e1f6f4;
+      line-height: 1.7;
+    }
+    #detail b {
+      display: block;
+    }
+    #status {
+      color: #385473;
+    }
+    @media (max-width: 960px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      .row,
+      nav,
+      .line,
+      header {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <header>
+    <img src="/favicon.svg" alt="" /><strong>CareOps AI</strong
+    ><span> / &nbsp; Catálogo de infraestructura</span
+    ><a href="/dashboard">Centro de operaciones →</a>
+  </header>
+  <main>
+    <div class="row">
+      <h1>Conexión con la API</h1>
+      <span id="status" role="status"></span><button id="refresh">↻ &nbsp; Actualizar</button>
+    </div>
+    <nav aria-label="Consultas">
+      <button id="all">Servicios</button><button id="critical">Solo críticos</button
+      ><button id="flows">Procesos</button>
+    </nav>
+    <section>
+      <article>
+        <div id="list"></div>
+        <div id="detail" hidden></div>
+      </article>
+      <aside>
+        <h2>Actividad de red</h2>
+        <small>Docker local · Solo lectura · Datos sintéticos</small>
+        <div id="log" aria-live="polite"></div>
+      </aside>
+    </section>
+  </main>
+  <script src="/conexion.js"></script>
+</html>

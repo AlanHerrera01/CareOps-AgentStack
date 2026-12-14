@@ -1,1 +1,1 @@
-"""HTTP response schemas."""
+"""API request and response schemas."""

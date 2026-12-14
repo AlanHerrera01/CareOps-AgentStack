@@ -3,8 +3,11 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 
+// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Serve small font subsets as files under Nginx's font-src 'self' policy.
+  build: { assetsInlineLimit: 0 },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -25,9 +28,7 @@ export default defineConfig({
     css: false,
     clearMocks: true,
     restoreMocks: true,
-    unstubEnvs: true,
-    unstubGlobals: true,
-    exclude: [...configDefaults.exclude],
+    exclude: [...configDefaults.exclude, "e2e/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
@@ -42,10 +43,10 @@ export default defineConfig({
         "src/**/*.test.{ts,tsx}",
       ],
       thresholds: {
-        statements: 85,
-        branches: 75,
-        functions: 85,
-        lines: 85,
+        statements: 90,
+        branches: 80,
+        functions: 95,
+        lines: 90,
       },
     },
   },

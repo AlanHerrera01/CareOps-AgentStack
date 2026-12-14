@@ -1,1 +1,1 @@
-"""Core configuration, logging and cross-cutting concerns."""
+"""Core cross-cutting concerns: configuration, logging and error handling."""

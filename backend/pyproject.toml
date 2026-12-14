@@ -5,14 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "careops-backend"
 version = "0.1.0"
-description = "CareOps AI backend - synthetic healthcare IT resilience data only"
+description = "CareOps AI backend API - synthetic healthcare IT resilience data only"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi==0.168.0",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.4",
+  "sqlalchemy==2.1.10",
   "uvicorn[standard]==0.56.0",
 ]
+
+[project.scripts]
+careops-db = "app.infrastructure.database.bootstrap:main"
 
 [project.optional-dependencies]
 dev = [
@@ -26,6 +30,9 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["app*"]
 
+[tool.setuptools.package-data]
+"app.infrastructure.database" = ["migrations/*.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -38,7 +45,7 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-fail_under = 90
+fail_under = 95
 
 [tool.ruff]
 target-version = "py312"

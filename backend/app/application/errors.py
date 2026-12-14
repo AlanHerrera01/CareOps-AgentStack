@@ -1,45 +1,38 @@
-"""Framework-free application errors with stable public codes."""
+"""Application-level errors that presentation can translate to safe responses."""
 
-from typing import Any
+from typing import ClassVar
 
 
 class ApplicationError(Exception):
-    """Base class for expected application failures."""
+    """Base class for recoverable application failures."""
 
-    code = "application_error"
-    status_code = 400
-    default_message = "The request could not be completed."
+    code: ClassVar[str] = "application_error"
+    status_code: ClassVar[int] = 400
 
-    def __init__(
-        self,
-        message: str | None = None,
-        *,
-        details: list[dict[str, Any]] | None = None,
-    ) -> None:
-        self.message = message or self.default_message
-        self.details = details
-        super().__init__(self.message)
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
 
 
-class LLMProviderConfigurationError(ApplicationError):
-    """The selected AI provider is missing required configuration."""
+class InvalidRequest(ApplicationError):
+    """Raised when a request value is syntactically or semantically invalid."""
 
-    code = "llm_provider_configuration_error"
-    status_code = 503
-    default_message = "The selected AI provider is not configured."
+    code: ClassVar[str] = "invalid_request"
 
 
-class LLMProviderNotImplementedError(ApplicationError):
-    """The selected provider adapter is not implemented yet."""
-
-    code = "llm_provider_not_implemented"
-    status_code = 503
-    default_message = "The selected AI provider is not available in this phase."
+class InvalidCursor(InvalidRequest):
+    """Raised when a pagination cursor cannot be decoded or verified."""
 
 
-class LLMRuntimeError(ApplicationError):
-    """The provider failed while generating a response."""
+class ResourceNotFound(ApplicationError):
+    """Raised when a requested domain record does not exist."""
 
-    code = "llm_runtime_error"
-    status_code = 502
-    default_message = "The AI provider could not complete the request."
+    code: ClassVar[str] = "not_found"
+    status_code: ClassVar[int] = 404
+
+
+class StorageUnavailable(ApplicationError):
+    """Raised when the persistence layer cannot serve the request."""
+
+    code: ClassVar[str] = "unavailable"
+    status_code: ClassVar[int] = 503

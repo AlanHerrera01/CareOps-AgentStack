@@ -1,5 +1,5 @@
-"""Infrastructure adapters for external systems.
+"""Infrastructure layer: adapters for persistence, AI, sandboxes and external services.
 
-Adapters implement application ports and translate vendor types and errors. No
-adapter is imported by the domain or by use cases directly.
+Adapters implement application ports. This layer must not be imported by the
+domain or application layers.
 """

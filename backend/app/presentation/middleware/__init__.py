@@ -1,1 +1,1 @@
-"""HTTP middleware."""
+"""HTTP middleware and exception handling."""

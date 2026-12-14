@@ -1,0 +1,11 @@
+# Optional public certificate for machines with HTTPS inspection.
+services:
+  frontend:
+    build:
+      secrets: [build_ca]
+  backend:
+    build:
+      secrets: [build_ca]
+secrets:
+  build_ca:
+    environment: CAREOPS_BUILD_CA

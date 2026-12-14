@@ -1,18 +1,21 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { App } from "@/app/app";
+import { Failure } from "@/components/Failure";
+import { App } from "@/app/App";
 import "@/lib/i18n";
 import "@/index.css";
 
-const container = document.getElementById("root");
+const rootElement = document.getElementById("root");
 
-if (!container) {
-  throw new Error("Root container #root was not found.");
+if (!rootElement) {
+  throw new Error("Root element not found.");
 }
 
-createRoot(container).render(
+createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <Failure>
+      <App />
+    </Failure>
   </StrictMode>,
 );

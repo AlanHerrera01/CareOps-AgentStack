@@ -1,8 +1,18 @@
-node_modules
-dist
-coverage
-.env
-.env.*
-!.env.example
-Dockerfile
-Dockerfile.*
+# Build context exclusions for the frontend image.
+node_modules/
+public/lab/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+**/.env*
+**/*.env
+**/*.env.*
+**/*.key
+**/*.pem
+**/secrets/
+**/credentials/
+**/.npmrc
+*.log
+*.tsbuildinfo

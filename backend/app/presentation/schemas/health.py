@@ -6,22 +6,20 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class HealthResponse(BaseModel):
-    """Public health status of the backend process.
-
-    Only the process is reported. External services that are not connected
-    (Gemini, Amazon Bedrock, AWS, DynamoDB or S3) are never reported as healthy.
-    """
+    """Public health status of the backend service."""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "status": "healthy",
-                "service": "careops-api",
+                "status": "ok",
+                "service": "CareOps AI",
                 "version": "0.1.0",
+                "environment": "development",
             }
         }
     )
 
-    status: Literal["healthy"] = Field(description="Process health indicator.")
-    service: str = Field(description="Stable service identifier.")
+    status: Literal["ok"] = Field(description="Service health indicator.")
+    service: str = Field(description="Service name.")
     version: str = Field(description="Backend application version.")
+    environment: str = Field(description="Active runtime environment.")
