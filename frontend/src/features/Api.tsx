@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import { apiSource } from "@/services/api";
 import { tr } from "@/lib/text";
 import { Panel } from "@/components/shared";
@@ -10,7 +10,10 @@ export default function Api() {
     queryFn: ({ signal }) => apiSource.read(signal),
     retry: false,
     staleTime: 30000,
+    refetchOnWindowFocus: false,
   });
+  const services = result.data?.services ?? [];
+  const incidents = result.data?.incidents ?? [];
   return (
     <main>
       <Language />
@@ -19,30 +22,44 @@ export default function Api() {
       {result.isPending ? (
         <div className="skeleton" />
       ) : result.isError ? (
-        <p role="alert">
-          {tr("No se pudo consultar la API")}{" "}
-          <button className="btn" onClick={() => void result.refetch()}>
+        <div role="alert" className="panel" style={{ marginTop: 16 }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>{tr("No conectado al servidor")}</p>
+          <p style={{ margin: "8px 0 0", color: "var(--subtext)" }}>
+            {tr("No se pudo consultar la API. Verifica la conexión con el backend o AWS.")}
+          </p>
+          <button className="btn" style={{ marginTop: 12 }} onClick={() => void result.refetch()}>
             {tr("Reintentar")}
           </button>
-        </p>
-      ) : (
-        <div className="columns">
-          <Panel name={tr("Servicios")}>
-            {result.data.services.map((s) => (
+        </div>
+      ) : null}
+      <div className="columns">
+        <Panel name={tr("Servicios")}>
+          {result.isError ? (
+            <p style={{ color: "var(--subtext)" }}>{tr("Sin datos (servidor no conectado).")}</p>
+          ) : services.length === 0 && !result.isPending ? (
+            <p style={{ color: "var(--subtext)" }}>{tr("Sin datos disponibles.")}</p>
+          ) : (
+            services.map((s) => (
               <p key={s.id}>
                 {s.name} · {s.status}
               </p>
-            ))}
-          </Panel>
-          <Panel name={tr("Incidentes")}>
-            {result.data.incidents.map((i) => (
+            ))
+          )}
+        </Panel>
+        <Panel name={tr("Incidentes")}>
+          {result.isError ? (
+            <p style={{ color: "var(--subtext)" }}>{tr("Sin datos (servidor no conectado).")}</p>
+          ) : incidents.length === 0 && !result.isPending ? (
+            <p style={{ color: "var(--subtext)" }}>{tr("Sin datos disponibles.")}</p>
+          ) : (
+            incidents.map((i) => (
               <p key={i.id}>
                 {i.title} · {i.status}
               </p>
-            ))}
-          </Panel>
-        </div>
-      )}
+            ))
+          )}
+        </Panel>
+      </div>
     </main>
   );
 }

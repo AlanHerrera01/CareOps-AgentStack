@@ -1,34 +1,35 @@
-{
-  "app": {
-    "eyebrow": "Hackathon AWS desde Cero 2026",
-    "open": "Abrir laboratorio",
-    "title": "CareOps AI",
-    "headline": "Resiliencia tecnológica sanitaria, con control humano.",
-    "subtitle": "Compara dos soluciones para la cola de farmacia y descubre cuándo hace falta intervenir aunque se recupere la conexión.",
-    "footer": "Solo datos sintéticos. Prototipo de hackathon.",
-    "track": "Continuidad operativa en centros médicos"
-  },
-  "language": {
-    "label": "Idioma",
-    "en": "Inglés",
-    "es": "Español"
-  },
-  "health": {
-    "title": "Conectividad con el backend",
-    "description": "Estado en vivo de la API de CareOps AI.",
-    "checking": "Comprobando backend",
-    "online": "Backend disponible",
-    "offline": "Backend no disponible",
-    "service": "Servicio",
-    "version": "Versión",
-    "environment": "Entorno",
-    "endpoint": "Endpoint",
-    "retry": "Reintentar",
-    "phase": "Comprobación base · Fase 01",
-    "errors": {
-      "network": "La API no respondió. Inicia el backend en el puerto 8000 y reintenta.",
-      "unexpected_status": "La API devolvió un estado HTTP inesperado.",
-      "invalid_response": "La respuesta de la API no coincide con el contrato de salud esperado."
-    }
-  }
+﻿{
+    "app":  {
+                "eyebrow":  "Hackathon AWS desde Cero 2026",
+                "open":  "Abrir laboratorio",
+                "title":  "CareOps AI",
+                "headline":  "Resiliencia tecnolÃ³gica sanitaria, con control humano.",
+                "subtitle":  "Compara dos soluciones para la cola de farmacia y descubre cuÃ¡ndo hace falta intervenir aunque se recupere la conexiÃ³n.",
+                "footer":  "Solo datos sintÃ©ticos. Prototipo de hackathon.",
+                "track":  "Continuidad operativa en centros mÃ©dicos"
+            },
+    "language":  {
+                     "label":  "Idioma",
+                     "en":  "InglÃ©s",
+                     "es":  "EspaÃ±ol"
+                 },
+    "health":  {
+                   "title":  "Conectividad con el backend",
+                   "description":  "Estado en vivo de la API de CareOps AI.",
+                   "checking":  "Comprobando backend",
+                   "online":  "Backend disponible",
+                   "offline":  "No conectado al servidor",
+                   "service":  "Servicio",
+                   "version":  "VersiÃ³n",
+                   "environment":  "Entorno",
+                   "endpoint":  "Endpoint",
+                   "retry":  "Reintentar",
+                   "phase":  "ComprobaciÃ³n base Â· Fase 01",
+                   "errors":  {
+                                  "network":  "No se pudo conectar con el servidor. Verifica que el backend/AWS esté disponible y vuelve a intentar.",
+                                  "unexpected_status":  "La API devolviÃ³ un estado HTTP inesperado.",
+                                  "invalid_response":  "La respuesta de la API no coincide con el contrato de salud esperado."
+                              },
+                   "emptyHint":  "No hay datos disponibles porque el servidor no está conectado."
+               }
 }

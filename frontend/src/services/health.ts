@@ -1,4 +1,4 @@
-import type { HealthCheckFailureReason, HealthResponse } from "@/types/health";
+﻿import type { HealthCheckFailureReason, HealthResponse } from "@/types/health";
 
 const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
@@ -36,9 +36,22 @@ function parseHealthResponse(payload: unknown): HealthResponse | null {
 
 export function getApiBaseUrl(): string {
   const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-  if (configuredBaseUrl === "/api/v1") return window.location.origin;
+
+  // When built for same-origin proxy (AWS/Compose), use the current origin.
+  if (configuredBaseUrl === "/api/v1" || configuredBaseUrl === "/") {
+    return window.location.origin;
+  }
+
+  // When VITE_API_BASE_URL is explicitly set to empty string, treat as "not configured"
+  // and fall back to same-origin in production-like builds (avoids accidental localhost).
+  if (configuredBaseUrl === "") {
+    if (import.meta.env.PROD) return window.location.origin;
+    return DEFAULT_API_BASE_URL;
+  }
 
   if (!configuredBaseUrl) {
+    // In production builds prefer same-origin (typical behind Nginx/ALB on AWS).
+    if (import.meta.env.PROD) return window.location.origin;
     return DEFAULT_API_BASE_URL;
   }
 

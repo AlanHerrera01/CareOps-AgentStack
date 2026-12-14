@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const byId = (id) => document.getElementById(id);
   const add = (parent, tag, text, cls = "") => {
     const el = document.createElement(tag);
@@ -66,7 +66,7 @@
             detail.replaceChildren();
             add(detail, "b", item.name + " · " + item.service_ids.length + " servicios requeridos");
             for (const id of item.service_ids)
-              add(detail, "div", "↳  " + (services.find((s) => s.id === id)?.name ?? id));
+              add(detail, "div", "→  " + (services.find((s) => s.id === id)?.name ?? id));
             detail.hidden = false;
           };
         } else {
@@ -75,7 +75,7 @@
         }
       }
     } catch (e) {
-      state.textContent = "Error de consulta · " + e.message;
+      state.textContent = "No conectado al servidor · " + e.message;
     } finally {
       document.querySelectorAll("button").forEach((b) => (b.disabled = false));
     }

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, LoaderCircle, RefreshCw } from "lucide-react";
+﻿import { CircleCheck, LoaderCircle, RefreshCw, ServerOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,7 @@ function StatusIcon({ status }: { status: HealthCheckState["status"] }) {
     );
   }
 
-  return <CircleX className="size-4 text-destructive" aria-hidden="true" />;
+  return <ServerOff className="size-4 text-destructive" aria-hidden="true" />;
 }
 
 export function HealthStatusCard() {
@@ -103,6 +103,12 @@ export function HealthStatusCard() {
             {errorMessage}
           </p>
         ) : null}
+
+        {state.status === "offline" ? (
+          <p className="text-sm text-muted-foreground">
+            {t("health.emptyHint")}
+          </p>
+        ) : null}
       </CardContent>
 
       <CardFooter className="justify-between gap-3">
@@ -121,3 +127,4 @@ export function HealthStatusCard() {
     </Card>
   );
 }
+

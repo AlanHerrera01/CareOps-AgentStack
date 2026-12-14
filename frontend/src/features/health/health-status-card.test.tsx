@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+﻿import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -45,9 +45,9 @@ describe("HealthStatusCard", () => {
     render(<HealthStatusCard />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The API did not respond. Start the backend on port 8000 and retry.",
+      "Could not connect to the server. Check that the backend/AWS is available and try again.",
     );
-    expect(screen.getAllByText("Backend unavailable").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Not connected to server").length).toBeGreaterThan(0);
   });
 
   it("requests the API again when the user retries", async () => {

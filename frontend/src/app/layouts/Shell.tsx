@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+﻿import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState, Fragment, Suspense } from "react";
 import {
   PanelLeft,
@@ -20,6 +20,7 @@ import { active, actors, center, roles, stage, title } from "@/services/demo/mod
 import { Modal, Role } from "@/components/shared";
 import { tr, switchLanguage } from "@/lib/text";
 import i18n from "@/lib/i18n";
+import { useHealthCheck } from "@/hooks/use-health-check";
 export function Brand() {
   return (
     <div className="brand">
@@ -49,6 +50,7 @@ export function Shell() {
     [small, shrink] = useState(false),
     [pop, show] = useState(""),
     [q, search] = useState("");
+  const health = useHealthCheck();
   const path = useLocation().pathname.split("/"),
     index = paths.indexOf(path[1]),
     open = rows.filter(active),
@@ -90,6 +92,13 @@ export function Shell() {
     </nav>
   );
   const match = (v: string) => v.toLowerCase().includes(q.toLowerCase());
+  const serverOnline = health.state.status === "online";
+  const serverLabel =
+    health.state.status === "loading"
+      ? tr("Conectando al servidor…")
+      : serverOnline
+        ? tr("Servidor conectado")
+        : tr("Servidor no conectado");
   return (
     <div className={small ? "shell compact" : "shell"}>
       <a className="skip" href="#main">
@@ -101,6 +110,13 @@ export function Shell() {
         <div className="system">
           <span className={"dot " + (open.length ? "warn" : "")} />
           <span>{open.length ? tr("Sistema degradado") : tr("Sistema operativo")}</span>
+        </div>
+        <div className="system" title={serverLabel}>
+          <span
+            className={"dot " + (health.state.status === "loading" ? "" : serverOnline ? "" : "warn")}
+            style={serverOnline ? { background: "var(--success)" } : undefined}
+          />
+          <span>{serverLabel}</span>
         </div>
       </aside>
       <div className="workspace">
